@@ -77,6 +77,7 @@ def test_context():
 ONYX_RECORD = {
     "climb_id": "ID-123456",
     "site": "test",
+    "readtype": "long",
     "published_date": "2026-01-01",
     "data": {"datapoint1": 1, "datapoint2": 2, "datapoint3": 3},
     "classifier_version": "1.0.0",
@@ -256,6 +257,7 @@ def mock_analysis_old_ob():
 ONYX_RECORD_2 = {
     "climb_id": "ID-567890",
     "site": "test",
+    "readtype": "paired-end",
     "published_date": "2026-01-01",
     "data": {"datapoint1": 1, "datapoint2": 2, "datapoint3": 3},
     "classifier_version": "2.0.0",
@@ -264,6 +266,9 @@ ONYX_RECORD_2 = {
     "scylla_version": "1.0.0",
     "sylph_db_version": "1.0.0",
     "alignment_db_version": "1.0.0",
+    "human_filtered_reads_1": "/path/to/forward/fastq",
+    "human_filtered_reads_2": "/path/to/reverse/fastq",
+    "taxon_reports": "path/to/taxon_reports/",
 }
 """Mocked onyx client.get response using old onyx format but has newer
 classifier version."""
@@ -414,7 +419,7 @@ def mock_analysis_empty():
 def mock_analysis_2():
     """Analysis tables have old upstream, hash is new"""
     payload = {
-        "climb_id": "ID-567800",
+        "climb_id": "ID-567890",
         "match_uuid": "456DEF",
         "test": "test2",
     }
