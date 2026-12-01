@@ -22,17 +22,33 @@ class OrangeBoxPipeline(Pipeline):
         output_filepath: Path,
         context: PipelineContext,
     ) -> None:
+        from onyx.exceptions import OnyxError
+        from onyx_analysis_helper import onyx_analysis_helper_functions as of
+
         rows = []
+
         for climb_id in samples:
-            row = {
-                "climb_id": climb_id,
-            }
+            try:
+                row: dict[str, str]
+                versions: list[dict]
+                exitcode: int
+                row, versions, exitcode = of.get_data_and_versions_from_onyx(
+                    sample_id=climb_id,
+                    server=context.server,
+                    fields=None,  # get all fields
+                    silence=False,
+                )
+            except OnyxError as oe:
+                logger.error("Onyx error encountered, worker cannot continue.")
+                raise WorkerError from oe
+
+            row["versions"] = versions
             rows.append(row)
         if not rows:
             raise ValueError("samplesheet_generation_no_records")
 
         fieldnames = list(rows[0].keys())
-        with output_filepath.open("w") as f:
+        with output_filepath.open("w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(rows)
