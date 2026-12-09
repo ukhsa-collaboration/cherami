@@ -37,26 +37,48 @@ def orange_box_pipeline(orangebox_config, global_config):
     return OrangeBoxPipeline(orangebox_config, global_config)
 
 
+@patch(
+    target="onyx_analysis_helper.onyx_analysis_helper_functions.OnyxClient.get",
+)
 def test_generate_samplesheet_success(
-    tmp_path, orange_box_pipeline, test_context
+    mock_onyx,
+    orange_box_pipeline,
+    mock_analysis_1,
+    mock_analysis_2,
+    tmp_path,
+    test_context,
 ):
-    samples = ["CLIMB-001", "CLIMB-002"]
+    """
+    Tests that the samplesheet generation function creates and populates the
+    samplesheet correctly.
+    """
+    mock_onyx.side_effect = [
+        mock_analysis_1.onyx_record,
+        mock_analysis_2.onyx_record,
+    ]
+    samples = [mock_analysis_1.sample_id, mock_analysis_2.sample_id]
     job_id = "JOB123"
+
     output_filepath = tmp_path / "samplesheet.csv"
 
     orange_box_pipeline.generate_samplesheet(
         samples, job_id, output_filepath, test_context
     )
+
     with output_filepath.open("r") as f:
         reader = csv.DictReader(f)
         fieldnames = reader.fieldnames
         rows = list(reader)
 
-    assert output_filepath.exists()
-    assert fieldnames == ["climb_id"]
+    assert output_filepath.exists(), "samplesheet was not created."
+    assert fieldnames, "csv was not populated at all."
+    assert {"climb_id", "versions", "human_filtered_reads_1"}.issubset(
+        set(fieldnames)
+    ), "Missing expected column name"
     assert len(rows) == 2
-    assert rows[0]["climb_id"] == "CLIMB-001"
-    assert rows[1]["climb_id"] == "CLIMB-002"
+    assert rows[0]["climb_id"] == "ID-123456"
+    assert rows[1]["climb_id"] == "ID-567890"
+    assert rows[0]["human_filtered_reads_1"] == "/path/to/forward/fastq"
 
 
 def test_generate_samplesheet_empty_fail(
