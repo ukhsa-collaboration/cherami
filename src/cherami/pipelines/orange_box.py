@@ -43,7 +43,17 @@ class OrangeBoxPipeline(Pipeline):
                 raise WorkerError from oe
 
             row["versions"] = versions
+
+            # remove result jsons
+            for json_col in [
+                "alignment_results",
+                "classifier_calls",
+                "sylph_results",
+            ]:
+                row.pop(json_col, None)
+
             rows.append(row)
+
         if not rows:
             raise ValueError("samplesheet_generation_no_records")
 
