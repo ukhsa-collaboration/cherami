@@ -1,6 +1,6 @@
 [project]
 name = "cherami"
-version = "26.8.3"
+version = "26.8.4"
 description = "Cherami - *SCAPE sample orchestration."
 readme = "README.md"
 authors = [

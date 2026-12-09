@@ -1,5 +1,14 @@
 # Changelog
 
+## v26.8.4 - Hot Fix for orange box Pipeline
+Nextflow cannot handle large csv fields. Drop large json fields from samplesheet.
+
+## Changed:
+- generate samplesheet method for the Orange Box pipeline now drops the three large fields.
+
+---
+---
+
 ## v26.8.3 - Update orange box pipeline
 Update the generation samplesheet function in the orange box pipeline to take
 the entire onyx row for the given sample(s).
