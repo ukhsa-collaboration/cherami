@@ -25,169 +25,60 @@ def onyx_config() -> OnyxConfig:
 
 
 class FluSubPipeline(PathCharPipeline):
-    @property
     def proc_names(self) -> dict[str, list[int]]:
-        """Optional mapping of Nextflow process names to their allowed exit codes.
 
-        Returns:
-            Process-specific allowed exit codes used when evaluating trace files. When
-            empty, every process must exit with code 0.
-        """
-       # return {
-       #     # Placeholders - add additional allowed exit codes/behaviour when implemented
-       #     "run_kractor": [0],
-       #     "run_pneumokity": [0],
-       #     "add_pneumokity_results_onyx": [0],
-       # }
-
-    def generate_samplesheet(
-        self,
-        samples: list[str],
-        job_id: str,
-        output_filepath: Path,
-        context: PipelineContext,
-    ) -> None:
-        """
-        Custom samplesheet constructor. Includes the orange box version from
-        the context object.
-
-        Raises:
-            ValueError - if climb id not found in onyx.
-        """
+        return {}
+ 
+     def generate_samplesheet(...):
         rows = []
+        fields = [
+            "human_filtered_reads_1",
+            "human_filtered_reads_2",
+            "taxon_reports",
+            "site",
+            "sequence_purpose",
+            "input_type",
+            "sample_source",
+            "classifier_calls",
+        ]
+
         with OnyxClient(onyx_config()) as client:
             for sample_id in samples:
-                sample_record = client.get(
-                    project=context.server,
-                    climb_id=sample_id,
-                    include=[
-                        "human_filtered_reads_1",
-                        "human_filtered_reads_2",
-                        "taxon_reports",
-                    ],
-                )
-            if not sample_record:
-                raise ValueError("No records found for sample %s.", sample_id)
+                sample_record = client.get(..., include=fields)
 
-            try:
+                if not sample_record:
+                    raise ValueError(f"No record found for sample {sample_id}.")
+
+                classifier_calls = sample_record.get("classifier_calls") or []
+
+                unclassified_reads = ...
+                root_reads = ...
+                influenza_reads = ...
+                influenza_percentage = ...
 
                 row = {
                     "climb_id": sample_id,
                     "fastq_1": sample_record["human_filtered_reads_1"],
                     "fastq_2": sample_record["human_filtered_reads_2"],
-                    "kraken_output": f"{sample_record['taxon_reports']}{sample_id}_PlusPF.kraken_assignments.tsv",
-                    "kraken_report": f"{sample_record['taxon_reports']}{sample_id}_PlusPF.kraken_report.txt",
+                    "kraken_output": os.path.join(...),
+                    "kraken_report": os.path.join(...),
+                    "kraken_report_json": os.path.join(...),
                     "orange_box_version": context.orange_box_version,
+                    "site": sample_record["site"],
+                    "sequence_purpose": sample_record["sequence_purpose"],
+                    "input_type": sample_record["input_type"],
+                    "sample_source": sample_record["sample_source"],
+                    "Total_reads": unclassified_reads  root_reads,
+                    "Kraken_Alphainfluenzavirus_reads": influenza_reads,
+                    "Percentage_Alphainfluenzavirus_reads": influenza_percentage,
                 }
-            except KeyError as e:
-                raise ValueError(f"Missing expected field: {e.args[0]}") from e
-            rows.append(row)
+                rows.append(row)
 
-        if not rows:
-            raise ValueError(
-                "Samplesheet generator found no records for sample."
-            )
-
-        fieldnames = list(rows[0].keys())
-        with output_filepath.open("w") as f:
-            writer = csv.DictWriter(f, fieldnames=fieldnames)
-            writer.writeheader()
-            writer.writerows(rows)
-
-        logger.debug(
-            "Generated flu subtyping samplesheet at %s",
-            output_filepath,
-        )
-        
-       
-    def get_metadata_by_climb_id(self,
-        climb_id_list: list[str],
-        job_id: str,
-        output_filepath: Path,
-        context: PipelineContext,
-    ) -> None:
-        """
-        Custom metadata constructor. 
-
-        Raises:
-            ValueError - if climb id not found in onyx.
-        """
-
-        rows = []
-        fields = [
-            "site",
-            "sequence_purpose",
-            "input_type",
-            "sample_source",
-            "taxon_reports",
-            "classifier_calls"
-        ]
-
-        with OnyxClient(onyx_config()) as client:
-            for climb_id in climb_id_list:
-                record = client.get(
-                    project=context.server,
-                    climb_id=climb_id,
-                    include=fields,
-                )
-
-                if not record:
-                    raise ValueError(f"No record found for sample {climb_id}.")
-
-                try:
-                    class_calls = pd.DataFrame(record["classifier_calls"])
-                    try:    
-                        unclass = class_calls.loc[class_calls['human_readable'] == 'unclassified', 'count_descendants'].item()
-                    except:
-                        unclass = 0
-                    try:
-                        root = class_calls.loc[class_calls['human_readable'] == 'root', 'count_descendants'].item()
-                    except:
-                        root = 0
-                    total_reads = unclass + root
-
-                    try:
-                        sp_reads = class_calls.loc[class_calls['human_readable'] == "Alphainfluenzavirus", 'count_descendants'].item()
-                        sp_percen = class_calls.loc[class_calls['human_readable'] == "Alphainfluenzavirus", 'percentage'].item()
-                        species_dict = {'climb_id': climb_id,'Total_reads': total_reads, f'Kraken_Alphainfluenzavirus_reads': sp_reads, 
-                        f'Percentage_Alphainfluenzavirus_reads': sp_percen}
-                    except:
-                         species_dict = {'climb_id': climb_id,'Total_reads': total_reads, f'Kraken_Alphainfluenzavirus_reads': 0, 
-                         f'Percentage_Alphainfluenzavirus_reads': 0}
-                   
-                    meta_dict = {
-                                "climb_id": climb_id,
-                                "site": record["site"],
-                                "sequence_purpose": record["sequence_purpose"],
-                                "input_type": record["input_type"],
-                                "sample_source": record["sample_source"],
-                                "kraken_report": os.path.join(
-                                    record["taxon_reports"],
-                                    f"{climb_id}_PlusPF.kraken_report.json",
-                                ),
-                            }
-                    d3 = meta_dict | species_dict    
-                    rows.append(d3)
-                            
-                except KeyError as e:
-                    raise ValueError(f"Missing expected field: {e.args[0]}") from e
-
-        if not rows:
-            raise ValueError(
-                "Samplesheet generator found no records for sample."
-            )
-
-        fieldnames = list(rows[0].keys())
-        with output_filepath.open("w") as f:
-            writer = csv.DictWriter(f, fieldnames=fieldnames)
-            writer.writeheader()
-            writer.writerows(rows)
-
-        logger.debug(
-            "Generated flu subtyping metadata at %s",
-            output_filepath,
-        )
-        
+        with output_filepath.open("w", newline="") as f:
+            fieldnames = list(rows[0].keys())
+             writer = csv.DictWriter(f, fieldnames=fieldnames)
+             writer.writeheader()
+             writer.writerows(rows)
 
         
     def should_run(self, context: PipelineContext) -> bool:
