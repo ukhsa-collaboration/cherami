@@ -101,8 +101,8 @@ class FluSubPipeline(PathCharPipeline):
 
                     row = {
                         "climb_id": sample_id,
-                        "fastq_1": sample_record["human_filtered_reads_1"],
-                        "fastq_2": sample_record["human_filtered_reads_2"],
+                        "human_filtered_reads_1": sample_record["human_filtered_reads_1"],
+                        "human_filtered_reads_2": sample_record["human_filtered_reads_2"],
                         'taxon_reports_dir': taxon_reports_dir,
                         "kraken_assignments": os.path.join(
                         taxon_reports_dir,
