@@ -104,7 +104,6 @@ class FluSubPipeline(PathCharPipeline):
                         "fastq_1": sample_record["human_filtered_reads_1"],
                         "fastq_2": sample_record["human_filtered_reads_2"],
                         'taxon_reports_dir': taxon_reports_dir,
-                        "kraken_output": os.path.join(...),
                         "kraken_assignments": os.path.join(
                         taxon_reports_dir,
                         str(id)+'_PlusPF.kraken_assignments.tsv'),
