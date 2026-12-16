@@ -128,9 +128,9 @@ class FluSubPipeline(PathCharPipeline):
 
         with output_filepath.open("w", newline="") as f:
             fieldnames = list(rows[0].keys())
-             writer = csv.DictWriter(f, fieldnames=fieldnames)
-             writer.writeheader()
-             writer.writerows(rows)
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
         
         logger.debug(
             "Generated Flu subtyping samplesheet at %s",
