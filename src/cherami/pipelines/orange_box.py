@@ -49,6 +49,7 @@ class OrangeBoxPipeline(Pipeline):
                 "alignment_results",
                 "classifier_calls",
                 "sylph_results",
+                "taxa_files",
             ]:
                 row.pop(json_col, None)
 
