@@ -1,5 +1,14 @@
 # Changelog
 
+## v26.8.5 - Hot fix for orange box pipeline
+Also drop taxa_files from samplesheet as that could become large - as seen in testing.
+
+## Changed:
+- generate samplesheet method for the Orange Box pipeline now drops the taxa_files column also.
+
+---
+---
+
 ## v26.8.4 - Hot Fix for orange box Pipeline
 Nextflow cannot handle large csv fields. Drop large json fields from samplesheet.
 
