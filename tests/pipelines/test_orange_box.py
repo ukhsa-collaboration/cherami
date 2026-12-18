@@ -80,6 +80,7 @@ def test_generate_samplesheet_success(
     assert rows[1]["climb_id"] == "ID-567890"
     assert rows[0]["human_filtered_reads_1"] == "/path/to/forward/fastq"
     assert not rows[1].get("classifier_calls", None)
+    assert not rows[1].get("taxa_files", None)
 
 
 def test_generate_samplesheet_empty_fail(
